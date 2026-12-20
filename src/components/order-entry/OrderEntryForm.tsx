@@ -1,11 +1,13 @@
 "use client";
 
+import { CheckIcon, ListBulletsIcon, UserPlusIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useCallback, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { useProducts } from "@/hooks/useProducts";
 import { ApiClientError, apiRequest, errorMessage } from "@/lib/api-client";
+import { cn } from "@/lib/cn";
 import { formatBDT } from "@/lib/money";
 import type { Order } from "@/types/domain";
 import { CreateCustomerDialog } from "./CreateCustomerDialog";
@@ -19,26 +21,112 @@ interface SubmitError {
   detail: ReactNode;
 }
 
-function Section({ step, title, description, action, children }: {
-  step: string;
+function Section({
+  title,
+  description,
+  action,
+  children,
+}: {
   title: string;
   description?: string;
   action?: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-xl bg-sheet px-5 pb-5 pt-4 shadow-[0_0_0_1px_var(--color-rule)]">
-      <header className="mb-4 flex flex-wrap items-end justify-between gap-3">
+    <section className="panel p-5 sm:p-6">
+      <header className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-[11px] font-medium uppercase tracking-[0.08em] text-ink-tertiary">
-            <span className="font-mono text-carbon">{step}</span> · {title}
-          </h2>
-          {description && <p className="mt-1 text-[13px] text-ink-tertiary">{description}</p>}
+          <h2 className="text-section-title text-ink">{title}</h2>
+          {description && <p className="mt-0.5 text-sm text-ink-secondary">{description}</p>}
         </div>
         {action}
       </header>
       {children}
     </section>
+  );
+}
+
+type StepState = "done" | "current" | "upcoming";
+
+/** Customer, items, payment: shows which parts of the order are complete. */
+function ProgressSteps({ steps }: { steps: { label: string; state: StepState }[] }) {
+  return (
+    <ol aria-label="Order progress" className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+      {steps.map((step, index) => (
+        <li key={step.label} className="flex items-center gap-1.5 sm:gap-2">
+          {index > 0 && <span aria-hidden className="h-px w-3 bg-divider-strong sm:w-8" />}
+          <span
+            className={cn(
+              "flex items-center gap-1.5 whitespace-nowrap rounded-full py-1 pl-1 pr-2.5 text-label transition-colors duration-200 sm:gap-2 sm:pr-3",
+              step.state === "done" && "bg-paid-wash text-paid",
+              step.state === "current" && "bg-accent-wash text-accent-hover",
+              step.state === "upcoming" && "text-ink-secondary",
+            )}
+          >
+            <span
+              aria-hidden
+              className={cn(
+                "grid size-6 place-items-center rounded-full text-caption font-semibold tabular-nums",
+                step.state === "done" && "bg-paid text-white",
+                step.state === "current" && "bg-accent text-white",
+                step.state === "upcoming" && "bg-surface-hover text-ink-secondary",
+              )}
+            >
+              {step.state === "done" ? <CheckIcon weight="bold" className="size-3.5" /> : index + 1}
+            </span>
+            {step.label}
+            <span className="sr-only">
+              {step.state === "done" ? ", complete" : step.state === "current" ? ", in progress" : ", to do"}
+            </span>
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Confirmation after an order is saved: the check draws once. */
+function SavedBanner({ order, onDismiss }: { order: Order; onDismiss: () => void }) {
+  return (
+    <div
+      role="status"
+      className="flex animate-row-in flex-wrap items-center gap-4 rounded-2xl border border-transparent bg-paid-wash px-5 py-4"
+    >
+      <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-paid text-white">
+        <svg viewBox="0 0 24 24" className="size-5" fill="none">
+          <path
+            d="M5 12.5l4.5 4.5L19 7.5"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeDasharray="24"
+            className="animate-check-draw"
+          />
+        </svg>
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-section-title text-ink">Order #{order.orderCode} saved</p>
+        <p className="mt-0.5 text-sm text-ink-secondary">
+          {order.customer.name}, {order.totalQuantity} {order.totalQuantity === 1 ? "unit" : "units"} for{" "}
+          {formatBDT(order.totalAmount)}.{" "}
+          {order.dueAmount > 0 ? <>{formatBDT(order.dueAmount)} is due. </> : "Fully paid. "}
+          Stock has been deducted.
+        </p>
+      </div>
+      <div className="flex items-center gap-1">
+        <Link
+          href="/orders"
+          className="inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-label text-paid transition-colors duration-150 hover:bg-white/60"
+        >
+          <ListBulletsIcon aria-hidden className="size-4" />
+          View all orders
+        </Link>
+        <Button size="sm" variant="ghost" onClick={onDismiss}>
+          Dismiss
+        </Button>
+      </div>
+    </div>
   );
 }
 
@@ -57,6 +145,16 @@ export function OrderEntryForm() {
 
   const productsById = useMemo(() => new Map(products.map((product) => [product.id, product])), [products]);
   const evaluation = useMemo(() => evaluateDraft(draft, productsById), [draft, productsById]);
+
+  const customerDone = draft.customer !== null;
+  const itemsDone = evaluation.lines.length > 0 && evaluation.lines.every((line) => line.issue === null);
+  const paymentDone = itemsDone && evaluation.settlement.ok && draft.paymentMethod !== "";
+  const doneFlags = [customerDone, itemsDone, paymentDone];
+  const firstOpen = doneFlags.indexOf(false);
+  const steps = ["Customer", "Items", "Payment"].map((label, index) => ({
+    label,
+    state: (doneFlags[index] ? "done" : index === firstOpen ? "current" : "upcoming") as StepState,
+  }));
 
   /** Any edit clears stale server-side feedback. */
   const dispatch = useCallback((action: DraftAction) => {
@@ -110,22 +208,22 @@ export function OrderEntryForm() {
             title: "Not enough stock",
             detail: (
               <>
-                Stock changed since you started this order.{" "}
+                Stock changed while this order was open.{" "}
                 {error.stockIssues
                   .map((issue) => `${issue.title}: ${issue.available} available, ${issue.requested} requested`)
                   .join("; ")}
-                . Adjust the quantities and try again.
+                . Adjust the quantities and place the order again.
               </>
             ),
           });
         } else if (error.code === "NOT_FOUND" && error.fieldErrors.customerId) {
           rawDispatch({ type: "selectCustomer", customer: null });
-          setSubmitError({ title: "Customer not found", detail: "Please select the customer again." });
+          setSubmitError({ title: "Customer not found", detail: "Select the customer again." });
         } else {
-          setSubmitError({ title: "Order was not saved", detail: error.message });
+          setSubmitError({ title: "The order was not saved", detail: error.message });
         }
       } else {
-        setSubmitError({ title: "Order was not saved", detail: errorMessage(error) });
+        setSubmitError({ title: "The order was not saved", detail: errorMessage(error) });
       }
       scrollToFeedback();
     } finally {
@@ -135,30 +233,17 @@ export function OrderEntryForm() {
 
   return (
     <>
-      <div ref={feedbackRef} className="flex scroll-mt-20 flex-col gap-3 empty:hidden">
-        {lastOrder && (
-          <Alert
-            tone="success"
-            title={`Order #${lastOrder.orderCode} saved`}
-            action={
-              <div className="flex items-center gap-1">
-                <Link
-                  href="/orders"
-                  className="rounded-md px-2.5 py-1.5 text-[13px] font-medium text-paid transition-colors hover:bg-sheet/70 focus-visible:outline-2 focus-visible:outline-carbon"
-                >
-                  View all orders →
-                </Link>
-                <Button size="sm" variant="ghost" onClick={() => setLastOrder(null)}>
-                  Dismiss
-                </Button>
-              </div>
-            }
-          >
-            {lastOrder.customer.name} · {lastOrder.totalQuantity}{" "}
-            {lastOrder.totalQuantity === 1 ? "unit" : "units"} · {formatBDT(lastOrder.totalAmount)} ·
-            due {formatBDT(lastOrder.dueAmount)}. Stock has been deducted.
-          </Alert>
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+        <ProgressSteps steps={steps} />
+        {refreshing && !initialLoading && (
+          <span className="text-caption text-ink-tertiary" aria-live="polite">
+            Refreshing stock…
+          </span>
         )}
+      </div>
+
+      <div ref={feedbackRef} className="mt-5 flex scroll-mt-24 flex-col gap-3 empty:hidden">
+        {lastOrder && <SavedBanner order={lastOrder} onDismiss={() => setLastOrder(null)} />}
         {submitError && (
           <Alert tone="error" title={submitError.title}>
             {submitError.detail}
@@ -183,20 +268,19 @@ export function OrderEntryForm() {
         noValidate
         onSubmit={handleSubmit}
         aria-busy={submitting || undefined}
-        className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)]"
+        className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(340px,384px)] lg:gap-6"
       >
-        <div className="flex min-w-0 flex-col gap-5">
+        <div className="flex min-w-0 flex-col gap-5 lg:gap-6">
           <Section
-            step="01"
             title="Customer"
+            description="Search by name or phone, or add someone new."
             action={
               <Button
                 size="sm"
-                variant="ghost"
-                className="text-carbon hover:bg-carbon-wash hover:text-carbon"
+                variant="accent-ghost"
                 onClick={() => setDialog({ key: Date.now(), search: "" })}
               >
-                <span aria-hidden className="text-base leading-none">+</span>
+                <UserPlusIcon aria-hidden className="size-4" />
                 Create New Customer
               </Button>
             }
@@ -209,16 +293,7 @@ export function OrderEntryForm() {
             />
           </Section>
 
-          <Section
-            step="02"
-            title="Items"
-            description="Prices come from the catalogue. Quantities can't exceed live stock."
-            action={
-              refreshing && !initialLoading ? (
-                <span className="text-[12px] text-ink-tertiary">Refreshing stock…</span>
-              ) : undefined
-            }
-          >
+          <Section title="Items" description="Prices come from the catalogue. Quantities stop at live stock.">
             <LineItemsEditor
               lines={draft.lines}
               evaluated={evaluation.lines}
@@ -231,7 +306,7 @@ export function OrderEntryForm() {
           </Section>
         </div>
 
-        <aside className="lg:sticky lg:top-20">
+        <aside className="lg:sticky lg:top-24">
           <SettlementPanel
             draft={draft}
             evaluation={evaluation}

@@ -2,7 +2,7 @@
 
 A full-stack ERP module for keying in manual orders: select or create a customer, add multiple products against **live stock**, settle the payment (Full / Partial / Due), commit the order **atomically with inventory deduction**, and review every order in a searchable listing.
 
-**Stack:** Next.js 16 (App Router) · React 19 · TypeScript · Next.js Route Handlers (Node.js) · PostgreSQL · `pg` · zod · Tailwind CSS v4 · Vitest
+**Stack:** Next.js 16 (App Router) · React 19 · TypeScript · Next.js Route Handlers (Node.js) · PostgreSQL · `pg` · zod · Tailwind CSS v4 · Phosphor icons · Vitest
 
 **New order (`/`)**: customer typeahead, multi-row items validated against live stock, settlement panel
 
@@ -201,10 +201,11 @@ Any failure rolls back everything, so stock is never partially deducted. Verifie
 ## Front-end behaviour
 
 - **Customer (Step 1):** an accessible combobox (keyboard ↑ ↓ Enter Esc) backed by `GET /api/customers`. **"+ Create New Customer"** opens a native `<dialog>`, pre-filled from what was typed. The modal is rendered outside the order form and owns only its own fields; saving dispatches `selectCustomer`, which changes nothing but the customer. All items, quantities and payment inputs are preserved, and this is covered by a unit test.
-- **Items (Step 2):** add or remove rows. Each row shows a product selector with stock, read-only stock ("N left after this order"), unit price from the DB, quantity, and subtotal. Quantities above stock, out-of-stock products and duplicate products are blocked in the UI. The API re-checks everything.
-- **Settlement (Step 3):** the live order total, Full / Partial / Due modes driven by the same `settle()` function the API uses, derived paid and due amounts, and the settlement account (Cash, bKash, Nagad, Bank Transfer, POS Card). The submit button lists anything still blocking the order.
+- **Items (Step 2):** add or remove rows. Each row shows a product selector with stock, read-only stock, unit price from the DB, a quantity stepper capped at the available stock, and the subtotal. A stock gauge under each row shows how much of the stock the line takes ("N left" or "N short"). Quantities above stock, out-of-stock products and duplicate products are blocked in the UI. The API re-checks everything.
+- **Settlement (Step 3):** the live order total and a receipt of the lines on a dark band, Full / Partial / Due modes driven by the same `settle()` function the API uses, derived paid and due amounts, and the settlement account (Cash, bKash, Nagad, Bank Transfer, POS Card). The submit button lists anything still blocking the order.
 - **Submit (Step 4):** shows the new `#ORD-xxxx`, resets the form and refreshes stock. On `409` it reloads stock and explains what changed, and server field errors are mapped back onto the matching row.
-- **All orders:** debounced search plus a status filter (server-side), colour-coded Paid / Partial / Due-Unpaid badges, "+ N more" summaries, a billed / collected / outstanding summary, and skeleton, empty and error states.
+- **All orders:** debounced search (press `/` to focus it) plus a status filter (server-side), colour-coded Paid / Partial / Due-Unpaid badges with icons, "+ N more" summaries, a billed / collected / outstanding summary with a proportional bar, a table on desktop and cards on phones, and skeleton, empty and error states.
+- **Progress and design:** a Customer, Items and Payment progress strip shows what is complete. The UI uses Manrope, Phosphor icons, one cobalt accent for actions, and green, amber and red only for payment state. Colours meet WCAG AA contrast, controls have visible focus, and motion respects reduced-motion settings.
 
 ## Project structure
 

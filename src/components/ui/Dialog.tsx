@@ -1,5 +1,6 @@
 "use client";
 
+import { XIcon } from "@phosphor-icons/react";
 import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
 
 interface DialogProps {
@@ -46,16 +47,16 @@ export function Dialog({ title, description, onClose, children }: DialogProps) {
         if (pressedOnBackdrop.current && event.target === event.currentTarget) onClose();
         pressedOnBackdrop.current = false;
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl bg-sheet p-0 text-ink shadow-overlay backdrop:bg-ink/35 backdrop:backdrop-blur-[2px] open:animate-[dialog-in_200ms_var(--ease-out-quint)]"
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[30rem] overscroll-contain rounded-[20px] border border-transparent bg-surface p-0 text-ink shadow-overlay backdrop:bg-ink/45 open:animate-dialog-in"
     >
       <div className="p-6">
-        <div className="mb-5 flex items-start justify-between gap-4">
+        <div className="mb-6 flex items-start justify-between gap-4">
           <div>
-            <h2 id={titleId} className="text-lg font-semibold tracking-tight">
+            <h2 id={titleId} className="text-lg font-semibold tracking-[-0.01em]">
               {title}
             </h2>
             {description && (
-              <p id={descriptionId} className="mt-1 text-[13px] text-ink-tertiary">
+              <p id={descriptionId} className="mt-1 text-sm text-ink-secondary">
                 {description}
               </p>
             )}
@@ -64,11 +65,9 @@ export function Dialog({ title, description, onClose, children }: DialogProps) {
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="-mr-2 -mt-1 grid size-9 place-items-center rounded-md text-ink-tertiary transition-colors hover:bg-well hover:text-ink focus-visible:outline-2 focus-visible:outline-carbon"
+            className="-mr-2 -mt-1 grid size-10 cursor-pointer place-items-center rounded-full text-ink-tertiary transition-colors duration-150 hover:bg-surface-hover hover:text-ink"
           >
-            <svg aria-hidden viewBox="0 0 16 16" className="size-4" fill="none">
-              <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-            </svg>
+            <XIcon aria-hidden className="size-5" />
           </button>
         </div>
         {children}

@@ -1,5 +1,6 @@
 "use client";
 
+import { WarningCircleIcon } from "@phosphor-icons/react";
 import { useId, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
@@ -44,13 +45,10 @@ export function Field({
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
       <div className={cn("flex min-h-5 items-end justify-between gap-3", hideLabel && !labelAction && "sr-only")}>
-        <label
-          htmlFor={id}
-          className={cn("text-[13px] font-medium text-ink-secondary", hideLabel && "sr-only")}
-        >
+        <label htmlFor={id} className={cn("text-label text-ink", hideLabel && "sr-only")}>
           {label}
           {required && (
-            <span aria-hidden className="ml-0.5 text-ink-muted">
+            <span aria-hidden className="ml-0.5 text-ink-tertiary">
               *
             </span>
           )}
@@ -63,11 +61,12 @@ export function Field({
         "aria-invalid": error ? true : undefined,
       })}
       {error ? (
-        <p id={errorId} className="text-[12px] font-medium text-due">
+        <p id={errorId} className="flex items-start gap-1.5 text-caption text-due">
+          <WarningCircleIcon aria-hidden weight="fill" className="mt-px size-3.5 shrink-0" />
           {error}
         </p>
       ) : hint ? (
-        <p id={hintId} className="text-[12px] text-ink-tertiary">
+        <p id={hintId} className="text-caption text-ink-tertiary">
           {hint}
         </p>
       ) : null}
