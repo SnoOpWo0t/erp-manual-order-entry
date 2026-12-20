@@ -1,64 +1,162 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom (counter; faisal_UI bundle, interface-design leads, Hallmark floor as checklist)
+ * nav: sticky app bar with a segmented workspace switch · signature: the order total on an ink band and a live stock gauge on every line · states: hover, focus, disabled, loading skeleton, empty, error, success
+ * axes: light, dense, restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H5 E4 S4 R5 V4 · weakest: E, expression held back for an operations screen and spent on the ink total band and the stock gauge */
 @import "tailwindcss";
 
 /*
- * Order Desk design tokens.
- * Ledger paper surfaces, carbon-copy ink as the single accent, and rubber-stamp
- * colours reserved for payment status. Depth is borders-first; only overlays
- * (dropdowns, dialogs) lift with a shadow.
+ * Order Desk design tokens: "counter" direction.
+ * A crisp point-of-sale desk: cool mist canvas, white panels lifted by soft
+ * layered shadows, navy ink, one cobalt accent reserved for actions and
+ * selection, and stamp colours used only for payment state.
+ *
+ * Layer 1 (primitives) holds raw values. Layer 2 (@theme) maps semantic
+ * roles onto them; components use only the semantic names.
  */
+
+:root {
+  /* Neutrals */
+  --gray-0: #ffffff;
+  --gray-25: #f9fafb;
+  --gray-50: #f4f6f9;
+  --gray-100: #eceff4;
+  --gray-150: #e3e7ee;
+  --gray-300: #c3c9d4;
+  --gray-450: #848d9e;
+  --gray-500: #667085;
+  --gray-600: #4d5669;
+  --gray-900: #0e1726;
+  --gray-800: #1b2536;
+
+  /* Cobalt (accent) */
+  --cobalt-50: #ebf0ff;
+  --cobalt-100: #d9e2ff;
+  --cobalt-500: #2450e6;
+  --cobalt-600: #1c40c4;
+
+  /* Stamps */
+  --green-50: #e4f5ec;
+  --green-600: #0b6b45;
+  --green-500: #12915d;
+  --amber-50: #fdf0dc;
+  --amber-600: #975000;
+  --amber-500: #d98a10;
+  --red-50: #fde9ea;
+  --red-600: #b4232b;
+  --red-500: #e0434b;
+
+  /* Ink slab text */
+  --slab-muted: #a9b3c7;
+}
+
 @theme inline {
-  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", monospace;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+
+  --color-canvas: var(--gray-50);
+  --color-surface: var(--gray-0);
+  --color-surface-subtle: var(--gray-25);
+  --color-surface-hover: var(--gray-100);
+  --color-surface-pressed: var(--gray-150);
+  --color-control: var(--gray-0);
+  --color-control-border: var(--gray-450);
+  --color-divider: var(--gray-150);
+  --color-divider-strong: var(--gray-300);
+
+  --color-ink: var(--gray-900);
+  --color-ink-secondary: var(--gray-600);
+  --color-ink-tertiary: var(--gray-500);
+  --color-placeholder: var(--gray-500);
+
+  --color-slab: var(--gray-900);
+  --color-slab-raised: var(--gray-800);
+  --color-slab-ink: var(--gray-0);
+  --color-slab-muted: var(--slab-muted);
+
+  --color-accent: var(--cobalt-500);
+  --color-accent-hover: var(--cobalt-600);
+  --color-accent-wash: var(--cobalt-50);
+  --color-accent-wash-strong: var(--cobalt-100);
+
+  --color-paid: var(--green-600);
+  --color-paid-strong: var(--green-500);
+  --color-paid-wash: var(--green-50);
+  --color-partial: var(--amber-600);
+  --color-partial-strong: var(--amber-500);
+  --color-partial-wash: var(--amber-50);
+  --color-due: var(--red-600);
+  --color-due-strong: var(--red-500);
+  --color-due-wash: var(--red-50);
 }
 
 @theme {
-  /* Surfaces: page → sheet (raised) → well (inset controls) */
-  --color-paper: #f6f5f1;
-  --color-sheet: #ffffff;
-  --color-well: #f4f3ef;
+  /* Elevation: a 1px ring plus soft depth. Overlays lift further. */
+  --shadow-panel: 0 0 0 1px rgb(14 23 38 / 0.06), 0 1px 2px -1px rgb(14 23 38 / 0.06),
+    0 2px 6px rgb(14 23 38 / 0.04);
+  --shadow-raised: 0 0 0 1px rgb(14 23 38 / 0.06), 0 2px 4px -1px rgb(14 23 38 / 0.08),
+    0 6px 16px -4px rgb(14 23 38 / 0.08);
+  --shadow-button: 0 1px 2px rgb(14 23 38 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.16);
+  --shadow-button-secondary: 0 0 0 1px var(--color-divider-strong), 0 1px 2px rgb(14 23 38 / 0.06);
+  --shadow-overlay: 0 0 0 1px rgb(14 23 38 / 0.08), 0 12px 32px -8px rgb(14 23 38 / 0.24),
+    0 4px 10px -4px rgb(14 23 38 / 0.1);
 
-  /* Ink: primary → secondary → tertiary → muted */
-  --color-ink: #1b1e27;
-  --color-ink-secondary: #4b505c;
-  --color-ink-tertiary: #737884;
-  --color-ink-muted: #a3a7b0;
+  /* Motion: corporate personality, three durations, decelerating entrances. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 1, 1);
 
-  /* Rules (borders) */
-  --color-rule-soft: rgb(27 30 39 / 0.06);
-  --color-rule: rgb(27 30 39 / 0.11);
-  --color-rule-strong: rgb(27 30 39 / 0.2);
+  --animate-pop-in: pop-in 180ms var(--ease-out);
+  --animate-dialog-in: dialog-in 260ms var(--ease-out);
+  --animate-row-in: row-in 200ms var(--ease-out);
+  --animate-check-draw: check-draw 360ms var(--ease-out) 80ms both;
 
-  /* Carbon ink: the one accent (actions, focus, selection) */
-  --color-carbon: #2e3a8c;
-  --color-carbon-strong: #232d70;
-  --color-carbon-wash: #eceefa;
-
-  /* Stamp colours: payment status only */
-  --color-paid: #17663f;
-  --color-paid-wash: #e5f3ea;
-  --color-partial: #965800;
-  --color-partial-wash: #fcf0d9;
-  --color-due: #a3261c;
-  --color-due-wash: #fbe8e6;
-
-  --shadow-overlay: 0 0 0 1px rgb(27 30 39 / 0.08), 0 8px 24px -6px rgb(27 30 39 / 0.18),
-    0 2px 6px -2px rgb(27 30 39 / 0.08);
-
-  --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+    }
+  }
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.97);
+    }
+  }
+  @keyframes row-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+  @keyframes check-draw {
+    from {
+      stroke-dashoffset: 24;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
 }
 
 @layer base {
+  html,
+  body {
+    overflow-x: clip;
+  }
+
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    color-scheme: light;
+    accent-color: var(--color-accent);
   }
 
   body {
-    background-color: var(--color-paper);
+    background-color: var(--color-canvas);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    font-size: 14px;
+    font-size: 0.875rem;
     line-height: 1.5;
+    caret-color: var(--color-accent);
   }
 
   h1,
@@ -72,71 +170,150 @@
   }
 
   ::selection {
-    background-color: var(--color-carbon-wash);
+    background-color: var(--color-accent-wash-strong);
+    color: var(--color-ink);
+  }
+
+  ::placeholder {
+    color: var(--color-placeholder);
+    opacity: 1;
+  }
+
+  /* Thin, palette-coloured scrollbars inside the app's own scroll areas. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-divider-strong) transparent;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  a {
+    text-underline-offset: 3px;
+    text-decoration-thickness: from-font;
+  }
+
+  /* Number inputs: the quantity stepper provides its own buttons. */
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
   }
 }
 
 @layer components {
-  /* Shared control surface for inputs, selects and textareas. */
+  /* Named text styles (sizes from the Tailwind scale). */
+  .text-page-title {
+    font-size: 1.5rem;
+    line-height: 1.333;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .text-section-title {
+    font-size: 1rem;
+    line-height: 1.5;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .text-label {
+    font-size: 0.875rem;
+    line-height: 1.43;
+    font-weight: 500;
+  }
+  .text-caption {
+    font-size: 0.75rem;
+    line-height: 1.333;
+    font-weight: 500;
+  }
+  .text-figure-hero {
+    font-size: 2.25rem;
+    line-height: 1.11;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Shared control surface: inputs, selects, textareas. 16px on phones
+     so iOS never zooms the page; 14px from the sm breakpoint. */
   .control {
     width: 100%;
-    border-radius: var(--radius-md);
-    background-color: var(--color-well);
+    border: 1px solid var(--color-control-border);
+    border-radius: 0.625rem;
+    background-color: var(--color-control);
     color: var(--color-ink);
-    box-shadow: inset 0 0 0 1px var(--color-rule);
-    transition-property: background-color, box-shadow;
+    font-size: 1rem;
+    line-height: 1.5;
+    transition-property: border-color, box-shadow, background-color;
     transition-duration: 150ms;
-    transition-timing-function: var(--ease-out-quint);
+    transition-timing-function: var(--ease-standard);
   }
-  .control::placeholder {
-    color: var(--color-ink-muted);
+  @media (min-width: 40rem) {
+    .control {
+      font-size: 0.875rem;
+      line-height: 1.43;
+    }
   }
-  /* Note: <select> always matches :read-only, so read-only rules target inputs only. */
-  .control:hover:not(:disabled):not(:is(input, textarea):read-only) {
-    box-shadow: inset 0 0 0 1px var(--color-rule-strong);
+  @media (hover: hover) {
+    .control:hover:not(:disabled):not(:focus) {
+      border-color: var(--color-ink-tertiary);
+    }
   }
   .control:focus {
     outline: none;
-    background-color: var(--color-sheet);
-    box-shadow: inset 0 0 0 1px var(--color-carbon), 0 0 0 3px var(--color-carbon-wash);
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px var(--color-accent-wash-strong);
   }
   .control[aria-invalid="true"] {
-    box-shadow: inset 0 0 0 1px var(--color-due);
+    border-color: var(--color-due);
   }
   .control[aria-invalid="true"]:focus {
-    box-shadow: inset 0 0 0 1px var(--color-due), 0 0 0 3px var(--color-due-wash);
+    box-shadow: 0 0 0 3px var(--color-due-wash);
   }
   .control:disabled {
     cursor: not-allowed;
-    opacity: 0.6;
+    background-color: var(--color-surface-subtle);
+    color: var(--color-ink-tertiary);
+    border-color: var(--color-divider-strong);
   }
   .control:is(input, textarea):read-only {
-    background-color: transparent;
+    background-color: var(--color-surface-subtle);
   }
-  .control:is(input, textarea):read-only:focus {
-    box-shadow: inset 0 0 0 1px var(--color-rule-strong);
+  select.control {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath fill='none' stroke='%234d5669' stroke-linecap='round' stroke-linejoin='round' stroke-width='20' d='M208 96l-80 80-80-80'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 0.875rem;
+    padding-right: 2.25rem;
+  }
+
+  /* Panels: soft layered elevation; transparent border keeps an edge in forced colours. */
+  .panel {
+    border: 1px solid transparent;
+    border-radius: 1rem;
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-panel);
+  }
+
+  .skeleton {
+    border-radius: 0.375rem;
+    background-color: var(--color-surface-hover);
+    animation: skeleton-pulse 1.4s var(--ease-standard) infinite alternate;
   }
 }
 
-@keyframes dialog-in {
+@keyframes skeleton-pulse {
   from {
-    opacity: 0;
-    transform: translateY(6px) scale(0.98);
+    opacity: 1;
   }
   to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes pop-in {
-  from {
-    opacity: 0;
-    transform: translateY(-4px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: none;
+    opacity: 0.45;
   }
 }
 
@@ -144,7 +321,9 @@
   *,
   *::before,
   *::after {
-    transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
