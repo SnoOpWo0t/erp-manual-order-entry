@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
@@ -140,9 +141,17 @@ export function OrderEntryForm() {
             tone="success"
             title={`Order #${lastOrder.orderCode} saved`}
             action={
-              <Button size="sm" variant="ghost" onClick={() => setLastOrder(null)}>
-                Dismiss
-              </Button>
+              <div className="flex items-center gap-1">
+                <Link
+                  href="/orders"
+                  className="rounded-md px-2.5 py-1.5 text-[13px] font-medium text-paid transition-colors hover:bg-sheet/70 focus-visible:outline-2 focus-visible:outline-carbon"
+                >
+                  View all orders →
+                </Link>
+                <Button size="sm" variant="ghost" onClick={() => setLastOrder(null)}>
+                  Dismiss
+                </Button>
+              </div>
             }
           >
             {lastOrder.customer.name} · {lastOrder.totalQuantity}{" "}
