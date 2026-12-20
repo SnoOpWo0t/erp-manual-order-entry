@@ -7,11 +7,10 @@ export const metadata: Metadata = {
 
 export default function OrdersPage() {
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6">
+    <div className="mx-auto max-w-7xl px-4 pb-20 pt-8 sm:px-6 sm:pt-10">
       <header>
-        <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-tertiary">Orders / Ledger</p>
-        <h1 className="mt-1 text-[28px] font-semibold leading-tight tracking-[-0.02em] text-ink">All orders</h1>
-        <p className="mt-1 text-[14px] text-ink-secondary">
+        <h1 className="text-page-title text-ink">All orders</h1>
+        <p className="mt-1 text-sm text-ink-secondary">
           Every saved order, newest first. Search by order ID, customer name or phone.
         </p>
       </header>
