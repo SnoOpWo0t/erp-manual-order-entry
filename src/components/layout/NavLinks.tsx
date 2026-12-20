@@ -4,7 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
 
-const LINKS = [{ href: "/", label: "New order" }] as const;
+const LINKS = [
+  { href: "/", label: "New order" },
+  { href: "/orders", label: "All orders" },
+] as const;
 
 export function NavLinks() {
   const pathname = usePathname();
