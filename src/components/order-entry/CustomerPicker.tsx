@@ -1,6 +1,8 @@
 "use client";
 
+import { MagnifyingGlassIcon, MapPinIcon, PhoneIcon, UserPlusIcon } from "@phosphor-icons/react";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Spinner";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
@@ -94,19 +96,24 @@ export function CustomerPicker({ value, onChange, onCreateNew, error }: Customer
 
   if (value) {
     return (
-      <div className="flex items-start justify-between gap-4 rounded-lg bg-well px-4 py-3.5 shadow-[inset_0_0_0_1px_var(--color-rule)]">
-        <div className="min-w-0">
-          <p className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-            <span className="text-[15px] font-semibold text-ink">{value.name}</span>
-            <span className="font-mono text-[13px] tabular-nums text-ink-secondary">
+      <div className="flex animate-row-in items-start gap-3">
+        <Avatar name={value.name} className="size-10" />
+        <div className="min-w-0 flex-1">
+          <p className="text-section-title text-ink">{value.name}</p>
+          <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-secondary">
+            <span className="inline-flex items-center gap-1.5 tabular-nums">
+              <PhoneIcon aria-hidden className="size-4 text-ink-tertiary" />
               {formatPhone(value.phone)}
             </span>
+            <span className="inline-flex min-w-0 items-start gap-1.5">
+              <MapPinIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-ink-tertiary" />
+              <span className="min-w-0">{value.address}</span>
+            </span>
           </p>
-          <p className="mt-1 text-[13px] text-ink-tertiary">{value.address}</p>
         </div>
         <Button
           size="sm"
-          variant="ghost"
+          variant="secondary"
           onClick={() => {
             onChange(null);
             requestAnimationFrame(() => inputRef.current?.focus());
@@ -119,7 +126,6 @@ export function CustomerPicker({ value, onChange, onCreateNew, error }: Customer
   }
 
   const activeId = activeIndex >= 0 ? `${listboxId}-${activeIndex}` : undefined;
-  const showList = open;
 
   return (
     <div className="relative">
@@ -127,15 +133,10 @@ export function CustomerPicker({ value, onChange, onCreateNew, error }: Customer
         Search customer by name or phone
       </label>
       <div className="relative">
-        <svg
+        <MagnifyingGlassIcon
           aria-hidden
-          viewBox="0 0 16 16"
-          fill="none"
-          className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted"
-        >
-          <circle cx="7" cy="7" r="4.5" stroke="currentColor" strokeWidth="1.5" />
-          <path d="M10.5 10.5L14 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-        </svg>
+          className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-ink-tertiary"
+        />
         <input
           ref={inputRef}
           id={inputId}
@@ -143,8 +144,8 @@ export function CustomerPicker({ value, onChange, onCreateNew, error }: Customer
           role="combobox"
           autoComplete="off"
           spellCheck={false}
-          placeholder="Search by name or phone, e.g. Rahim or 01711…"
-          aria-expanded={showList}
+          placeholder="Name or phone, like Rahim or 01711"
+          aria-expanded={open}
           aria-controls={listboxId}
           aria-autocomplete="list"
           aria-activedescendant={activeId}
@@ -159,20 +160,25 @@ export function CustomerPicker({ value, onChange, onCreateNew, error }: Customer
           onFocus={() => setOpen(true)}
           onBlur={() => setOpen(false)}
           onKeyDown={handleKeyDown}
-          className="control h-10 pl-9 pr-9 text-sm"
+          className="control h-12 pl-11 pr-10"
         />
         {loading && (
-          <Spinner className="absolute right-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted" />
+          <Spinner className="absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-tertiary" />
         )}
       </div>
 
-      {showList && (
+      {open && (
         <div
           // Keep focus in the input while interacting with the list.
           onMouseDown={(event) => event.preventDefault()}
-          className="absolute inset-x-0 top-full z-20 mt-1.5 origin-top animate-[pop-in_160ms_var(--ease-out-quint)] overflow-hidden rounded-lg bg-sheet shadow-overlay"
+          className="absolute inset-x-0 top-full z-20 mt-2 origin-top animate-pop-in overflow-hidden rounded-2xl border border-transparent bg-surface shadow-overlay"
         >
-          <ul id={listboxId} role="listbox" aria-label="Customers" className="max-h-72 overflow-y-auto py-1">
+          <ul
+            id={listboxId}
+            role="listbox"
+            aria-label="Customers"
+            className="max-h-80 overflow-y-auto overscroll-contain p-1.5"
+          >
             {customers.map((customer, index) => (
               <li
                 key={customer.id}
@@ -182,47 +188,48 @@ export function CustomerPicker({ value, onChange, onCreateNew, error }: Customer
                 onClick={() => select(customer)}
                 onMouseEnter={() => setActiveIndex(index)}
                 className={cn(
-                  "flex cursor-pointer items-baseline justify-between gap-4 px-3.5 py-2.5",
-                  index === activeIndex && "bg-carbon-wash",
+                  "flex cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2.5",
+                  index === activeIndex && "bg-accent-wash",
                 )}
               >
-                <span className="min-w-0">
-                  <span className="block truncate text-sm font-medium text-ink">{customer.name}</span>
-                  <span className="block truncate text-[12px] text-ink-tertiary">{customer.address}</span>
+                <Avatar name={customer.name} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-label text-ink">{customer.name}</span>
+                  <span className="block truncate text-caption text-ink-tertiary">{customer.address}</span>
                 </span>
-                <span className="shrink-0 font-mono text-[12px] tabular-nums text-ink-secondary">
+                <span className="shrink-0 text-caption tabular-nums text-ink-secondary">
                   {formatPhone(customer.phone)}
                 </span>
               </li>
             ))}
           </ul>
 
-          {!loading && result?.error && (
-            <p className="px-3.5 py-3 text-[13px] text-due">{result.error}</p>
-          )}
+          {!loading && result?.error && <p className="px-4 pb-3 text-sm text-due">{result.error}</p>}
           {!loading && !result?.error && customers.length === 0 && (
-            <p className="px-3.5 py-3 text-[13px] text-ink-tertiary">
+            <p className="px-4 pb-3 pt-1 text-sm text-ink-secondary">
               {searchKey ? <>No customer matches “{searchKey}”.</> : "No customers yet."}
             </p>
           )}
-          <div className="border-t border-rule-soft p-1">
+          <div className="border-t border-divider p-1.5">
             <button
               type="button"
               onClick={() => {
                 setOpen(false);
                 onCreateNew(query.trim());
               }}
-              className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-[13px] font-medium text-carbon transition-colors hover:bg-carbon-wash"
+              className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 whitespace-nowrap rounded-xl px-2.5 text-left text-label text-accent transition-colors duration-150 hover:bg-accent-wash"
             >
-              <span aria-hidden className="text-base leading-none">+</span>
-              {query.trim() ? <>Create “{query.trim()}” as a new customer</> : "Create new customer"}
+              <UserPlusIcon aria-hidden className="size-[18px]" />
+              <span className="min-w-0 truncate">
+                {query.trim() ? <>Create “{query.trim()}” as a new customer</> : "Create new customer"}
+              </span>
             </button>
           </div>
         </div>
       )}
 
       {error && (
-        <p id={errorId} className="mt-1.5 text-[12px] font-medium text-due">
+        <p id={errorId} className="mt-2 text-caption text-due">
           {error}
         </p>
       )}

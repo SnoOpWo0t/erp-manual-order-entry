@@ -84,11 +84,11 @@ export function CreateCustomerDialog({ initialSearch, onClose, onCreated }: Crea
   return (
     <Dialog
       title="New customer"
-      description="The customer will be selected on the order automatically. Nothing else on the order changes."
+      description="Saving selects this customer on the order. Items and payment stay as they are."
       onClose={onClose}
     >
-      <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
-        {formError && <Alert tone="error" title="Could not save customer">{formError}</Alert>}
+      <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-5">
+        {formError && <Alert tone="error" title="Could not save the customer">{formError}</Alert>}
 
         <Field label="Name" required error={fieldErrors.name}>
           {(control) => (
@@ -98,8 +98,8 @@ export function CreateCustomerDialog({ initialSearch, onClose, onCreated }: Crea
               autoComplete="off"
               value={values.name}
               onChange={(event) => update("name", event.target.value)}
-              placeholder="e.g. Karim Ahmed"
-              className="control h-10 px-3 text-sm"
+              placeholder="Karim Ahmed"
+              className="control h-11 px-3.5"
             />
           )}
         </Field>
@@ -108,7 +108,7 @@ export function CreateCustomerDialog({ initialSearch, onClose, onCreated }: Crea
           label="Phone number"
           required
           error={fieldErrors.phone}
-          hint="Bangladeshi mobile, e.g. 01711000001 or +8801711000001. Must be unique."
+          hint="Bangladeshi mobile, like 01711000001 or +8801711000001. Must be unique."
         >
           {(control) => (
             <input
@@ -119,7 +119,7 @@ export function CreateCustomerDialog({ initialSearch, onClose, onCreated }: Crea
               value={values.phone}
               onChange={(event) => update("phone", event.target.value)}
               placeholder="01XXXXXXXXX"
-              className="control h-10 px-3 font-mono text-sm tabular-nums"
+              className="control h-11 px-3.5 tabular-nums"
             />
           )}
         </Field>
@@ -132,17 +132,17 @@ export function CreateCustomerDialog({ initialSearch, onClose, onCreated }: Crea
               value={values.address}
               onChange={(event) => update("address", event.target.value)}
               placeholder="House, road, area, city"
-              className="control resize-none px-3 py-2.5 text-sm"
+              className="control resize-none px-3.5 py-2.5"
             />
           )}
         </Field>
 
-        <div className="mt-2 flex justify-end gap-2">
+        <div className="mt-1 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button onClick={onClose} disabled={submitting}>
             Cancel
           </Button>
           <Button type="submit" variant="primary" loading={submitting}>
-            {submitting ? "Saving…" : "Save & select"}
+            {submitting ? "Saving customer…" : "Save & select"}
           </Button>
         </div>
       </form>

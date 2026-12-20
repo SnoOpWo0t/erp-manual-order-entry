@@ -7,16 +7,11 @@ export const metadata: Metadata = {
 
 export default function NewOrderPage() {
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6">
-      <header className="mb-1">
-        <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-tertiary">
-          Orders / Manual entry
-        </p>
-        <h1 className="mt-1 text-[28px] font-semibold leading-tight tracking-[-0.02em] text-ink">
-          New manual order
-        </h1>
-        <p className="mt-1 text-[14px] text-ink-secondary">
-          Pick a customer, add items against live stock, and settle the payment.
+    <div className="mx-auto max-w-7xl px-4 pb-20 pt-8 sm:px-6 sm:pt-10">
+      <header>
+        <h1 className="text-page-title text-ink">New order</h1>
+        <p className="mt-1 text-sm text-ink-secondary">
+          Pick a customer, add items against live stock and settle the payment.
         </p>
       </header>
       <OrderEntryForm />
