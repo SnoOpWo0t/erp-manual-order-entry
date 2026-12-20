@@ -22,11 +22,14 @@ export function isValidLocalMobile(phone: string): boolean {
 
 /**
  * Digits to use when searching by a (possibly partial) phone number.
- * "+880 1711" → "01711", "1711" → "1711", "Rahim" → "".
+ * Only terms that look like a phone number qualify, so "ORD-1001" or
+ * "Rahim" never match against phone numbers.
+ * "+880 1711" → "01711", "1711" → "1711", "Rahim" → "", "ORD-1001" → "".
  */
 export function phoneSearchDigits(term: string): string {
+  if (!/^[\d\s()+.-]+$/.test(term)) return "";
   const digits = term.replace(/\D/g, "");
-  return digits.startsWith("880") ? `0${digits.slice(3)}` : digits;
+  return digits.startsWith("880") && digits.length > 3 ? `0${digits.slice(3)}` : digits;
 }
 
 /** Display format: 01711-000001 */
