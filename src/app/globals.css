@@ -1,21 +1,29 @@
-/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom (counter; faisal_UI bundle, interface-design leads, Hallmark floor as checklist)
- * nav: sticky app bar with a segmented workspace switch · signature: the order total on an ink band and a live stock gauge on every line · states: hover, focus, disabled, loading skeleton, empty, error, success
- * axes: light, dense, restrained · contrast: pass · v2.0.0 */
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom (counter; faisal_UI bundle, interface-design leads, Hallmark floor as checklist) · modes: light+dark
+ * nav: sticky app bar with a segmented workspace switch and a mode toggle · signature: the order total on an ink band and a live stock gauge on every line · states: hover, focus, disabled, loading skeleton, empty, error, success
+ * axes: light and dark, dense, restrained · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H5 E4 S4 R5 V4 · weakest: E, expression held back for an operations screen and spent on the ink total band and the stock gauge */
 @import "tailwindcss";
 
 /*
- * Order Desk design tokens: "counter" direction.
- * A crisp point-of-sale desk: cool mist canvas, white panels lifted by soft
- * layered shadows, navy ink, one cobalt accent reserved for actions and
- * selection, and stamp colours used only for payment state.
+ * Order Desk design tokens: "counter" direction, light and dark.
+ * A crisp point-of-sale desk: cool mist canvas, panels lifted by soft depth,
+ * navy ink, one cobalt accent reserved for actions and selection, and stamp
+ * colours used only for payment state.
  *
- * Layer 1 (primitives) holds raw values. Layer 2 (@theme) maps semantic
- * roles onto them; components use only the semantic names.
+ * Layer 1 (primitives) holds raw values for both modes. Layer 2 (@theme)
+ * maps semantic roles onto them with light-dark(), so every role resolves
+ * from the element's colour scheme. Dark is a second rendering of the same
+ * system, not an inversion: same navy hue, panels lighter than the canvas,
+ * elevation by lightness and hairline rings, no pure black or white.
+ *
+ * Mode: the OS preference by default (color-scheme: light dark). The toggle
+ * sets data-mode="light" | "dark" on <html>, which pins the scheme.
  */
 
 :root {
-  /* Neutrals */
+  color-scheme: light dark;
+
+  /* Light neutrals */
   --gray-0: #ffffff;
   --gray-25: #f9fafb;
   --gray-50: #f4f6f9;
@@ -26,79 +34,152 @@
   --gray-500: #667085;
   --gray-600: #4d5669;
   --gray-900: #0e1726;
-  --gray-800: #1b2536;
+
+  /* Dark neutrals (same navy hue; each elevation step a little lighter) */
+  --night-0: #0d121b;
+  --night-1: #141a25;
+  --night-2: #171e2a;
+  --night-3: #1e2634;
+  --night-4: #252e3e;
+  --night-input: #10151f;
+  --night-rule: #2a3342;
+  --night-rule-strong: #3a4557;
+  --night-border: #677389;
+  --night-ink: #e9edf4;
+  --night-ink-2: #b3bccc;
+  --night-ink-3: #8f9aad;
 
   /* Cobalt (accent) */
   --cobalt-50: #ebf0ff;
   --cobalt-100: #d9e2ff;
   --cobalt-500: #2450e6;
   --cobalt-600: #1c40c4;
+  --cobalt-night: #3b62e6;
+  --cobalt-night-hover: #3256d6;
+  --cobalt-night-text: #93acff;
+  --cobalt-night-text-hover: #b3c5ff;
+  --cobalt-night-wash: #1a2547;
+  --cobalt-night-wash-strong: #24325f;
 
   /* Stamps */
   --green-50: #e4f5ec;
-  --green-600: #0b6b45;
   --green-500: #12915d;
+  --green-600: #0b6b45;
+  --green-night: #5fd39d;
+  --green-night-solid: #3fb47f;
+  --green-night-wash: #102a20;
   --amber-50: #fdf0dc;
-  --amber-600: #975000;
   --amber-500: #d98a10;
+  --amber-600: #975000;
+  --amber-night: #f0b45e;
+  --amber-night-strong: #e3a23f;
+  --amber-night-wash: #2e2213;
   --red-50: #fde9ea;
-  --red-600: #b4232b;
   --red-500: #e0434b;
+  --red-600: #b4232b;
+  --red-night: #ff8e93;
+  --red-night-strong: #ee5a60;
+  --red-night-wash: #341a1e;
 
-  /* Ink slab text */
-  --slab-muted: #a9b3c7;
+  /* Ink band */
+  --slab-light: #0e1726;
+  --slab-night: #182349;
+  --slab-muted-light: #a9b3c7;
+  --slab-muted-night: #aab7da;
+
+  /* Elevation. Light: a ring plus soft depth. Dark: a hairline ring only;
+     depth comes from lightness, and drop shadows are dropped. */
+  --elev-panel: 0 0 0 1px light-dark(rgb(14 23 38 / 0.06), rgb(233 237 244 / 0.07)),
+    0 1px 2px -1px light-dark(rgb(14 23 38 / 0.06), transparent),
+    0 2px 6px light-dark(rgb(14 23 38 / 0.04), transparent);
+  --elev-raised: 0 0 0 1px light-dark(rgb(14 23 38 / 0.06), rgb(233 237 244 / 0.1)),
+    0 2px 4px -1px light-dark(rgb(14 23 38 / 0.08), transparent),
+    0 6px 16px -4px light-dark(rgb(14 23 38 / 0.08), transparent);
+  --elev-overlay: 0 0 0 1px light-dark(rgb(14 23 38 / 0.08), rgb(233 237 244 / 0.1)),
+    0 12px 32px -8px light-dark(rgb(14 23 38 / 0.24), rgb(3 6 12 / 0.55)),
+    0 4px 10px -4px light-dark(rgb(14 23 38 / 0.1), rgb(3 6 12 / 0.3));
+  --elev-button: 0 1px 2px light-dark(rgb(14 23 38 / 0.12), transparent),
+    inset 0 1px 0 light-dark(rgb(255 255 255 / 0.16), rgb(233 237 244 / 0.14));
+  --elev-button-secondary: 0 0 0 1px light-dark(var(--gray-300), var(--night-rule-strong)),
+    0 1px 2px light-dark(rgb(14 23 38 / 0.06), transparent);
+}
+
+/* An explicit choice from the toggle pins the scheme. */
+:root[data-mode="light"] {
+  color-scheme: light;
+}
+:root[data-mode="dark"] {
+  color-scheme: dark;
+}
+
+/* dark: variant = explicit dark, or the OS in dark when no light override. */
+@custom-variant dark {
+  &:where([data-mode="dark"], [data-mode="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-mode="light"]), :root:not([data-mode="light"]) *) {
+      @slot;
+    }
+  }
 }
 
 @theme inline {
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
 
-  --color-canvas: var(--gray-50);
-  --color-surface: var(--gray-0);
-  --color-surface-subtle: var(--gray-25);
-  --color-surface-hover: var(--gray-100);
-  --color-surface-pressed: var(--gray-150);
-  --color-control: var(--gray-0);
-  --color-control-border: var(--gray-450);
-  --color-divider: var(--gray-150);
-  --color-divider-strong: var(--gray-300);
+  --color-canvas: light-dark(var(--gray-50), var(--night-0));
+  --color-surface: light-dark(var(--gray-0), var(--night-1));
+  --color-surface-subtle: light-dark(var(--gray-25), var(--night-2));
+  --color-surface-hover: light-dark(var(--gray-100), var(--night-3));
+  --color-surface-pressed: light-dark(var(--gray-150), var(--night-4));
+  --color-control: light-dark(var(--gray-0), var(--night-input));
+  --color-control-border: light-dark(var(--gray-450), var(--night-border));
+  --color-divider: light-dark(var(--gray-150), var(--night-rule));
+  --color-divider-strong: light-dark(var(--gray-300), var(--night-rule-strong));
+  --color-scrim: light-dark(rgb(14 23 38 / 0.45), rgb(3 6 12 / 0.65));
 
-  --color-ink: var(--gray-900);
-  --color-ink-secondary: var(--gray-600);
-  --color-ink-tertiary: var(--gray-500);
-  --color-placeholder: var(--gray-500);
+  --color-ink: light-dark(var(--gray-900), var(--night-ink));
+  --color-ink-secondary: light-dark(var(--gray-600), var(--night-ink-2));
+  --color-ink-tertiary: light-dark(var(--gray-500), var(--night-ink-3));
+  --color-placeholder: light-dark(var(--gray-500), var(--night-ink-3));
 
-  --color-slab: var(--gray-900);
-  --color-slab-raised: var(--gray-800);
-  --color-slab-ink: var(--gray-0);
-  --color-slab-muted: var(--slab-muted);
+  --color-slab: light-dark(var(--slab-light), var(--slab-night));
+  --color-slab-ink: light-dark(var(--gray-0), var(--night-ink));
+  --color-slab-muted: light-dark(var(--slab-muted-light), var(--slab-muted-night));
 
-  --color-accent: var(--cobalt-500);
-  --color-accent-hover: var(--cobalt-600);
-  --color-accent-wash: var(--cobalt-50);
-  --color-accent-wash-strong: var(--cobalt-100);
+  /* Accent as a fill (buttons, gauges) and as text (links, selected labels). */
+  --color-accent: light-dark(var(--cobalt-500), var(--cobalt-night));
+  --color-accent-hover: light-dark(var(--cobalt-600), var(--cobalt-night-hover));
+  --color-on-accent: var(--gray-0);
+  --color-link: light-dark(var(--cobalt-500), var(--cobalt-night-text));
+  --color-link-hover: light-dark(var(--cobalt-600), var(--cobalt-night-text-hover));
+  --color-accent-wash: light-dark(var(--cobalt-50), var(--cobalt-night-wash));
+  --color-accent-wash-strong: light-dark(var(--cobalt-100), var(--cobalt-night-wash-strong));
+  --color-focus: light-dark(var(--cobalt-500), var(--cobalt-night-text));
 
-  --color-paid: var(--green-600);
-  --color-paid-strong: var(--green-500);
-  --color-paid-wash: var(--green-50);
-  --color-partial: var(--amber-600);
-  --color-partial-strong: var(--amber-500);
-  --color-partial-wash: var(--amber-50);
-  --color-due: var(--red-600);
-  --color-due-strong: var(--red-500);
-  --color-due-wash: var(--red-50);
+  /* Solid badges (step circles, the saved check) and the ink on them. */
+  --color-accent-solid: light-dark(var(--cobalt-500), var(--cobalt-night-text));
+  --color-paid-solid: light-dark(var(--green-600), var(--green-night-solid));
+  --color-on-solid: light-dark(var(--gray-0), var(--night-0));
+
+  --color-paid: light-dark(var(--green-600), var(--green-night));
+  --color-paid-strong: light-dark(var(--green-500), var(--green-night-solid));
+  --color-paid-wash: light-dark(var(--green-50), var(--green-night-wash));
+  --color-partial: light-dark(var(--amber-600), var(--amber-night));
+  --color-partial-strong: light-dark(var(--amber-500), var(--amber-night-strong));
+  --color-partial-wash: light-dark(var(--amber-50), var(--amber-night-wash));
+  --color-due: light-dark(var(--red-600), var(--red-night));
+  --color-due-strong: light-dark(var(--red-500), var(--red-night-strong));
+  --color-due-wash: light-dark(var(--red-50), var(--red-night-wash));
+
+  --shadow-panel: var(--elev-panel);
+  --shadow-raised: var(--elev-raised);
+  --shadow-overlay: var(--elev-overlay);
+  --shadow-button: var(--elev-button);
+  --shadow-button-secondary: var(--elev-button-secondary);
 }
 
 @theme {
-  /* Elevation: a 1px ring plus soft depth. Overlays lift further. */
-  --shadow-panel: 0 0 0 1px rgb(14 23 38 / 0.06), 0 1px 2px -1px rgb(14 23 38 / 0.06),
-    0 2px 6px rgb(14 23 38 / 0.04);
-  --shadow-raised: 0 0 0 1px rgb(14 23 38 / 0.06), 0 2px 4px -1px rgb(14 23 38 / 0.08),
-    0 6px 16px -4px rgb(14 23 38 / 0.08);
-  --shadow-button: 0 1px 2px rgb(14 23 38 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.16);
-  --shadow-button-secondary: 0 0 0 1px var(--color-divider-strong), 0 1px 2px rgb(14 23 38 / 0.06);
-  --shadow-overlay: 0 0 0 1px rgb(14 23 38 / 0.08), 0 12px 32px -8px rgb(14 23 38 / 0.24),
-    0 4px 10px -4px rgb(14 23 38 / 0.1);
-
   /* Motion: corporate personality, three durations, decelerating entrances. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
@@ -146,7 +227,6 @@
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    color-scheme: light;
     accent-color: var(--color-accent);
   }
 
@@ -186,7 +266,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
 
@@ -266,7 +346,7 @@
   }
   .control:focus {
     outline: none;
-    border-color: var(--color-accent);
+    border-color: var(--color-focus);
     box-shadow: 0 0 0 3px var(--color-accent-wash-strong);
   }
   .control[aria-invalid="true"] {
@@ -286,7 +366,7 @@
   }
   select.control {
     appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath fill='none' stroke='%234d5669' stroke-linecap='round' stroke-linejoin='round' stroke-width='20' d='M208 96l-80 80-80-80'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath fill='none' stroke='%23848d9e' stroke-linecap='round' stroke-linejoin='round' stroke-width='20' d='M208 96l-80 80-80-80'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 0.75rem center;
     background-size: 0.875rem;
@@ -315,6 +395,12 @@
   to {
     opacity: 0.45;
   }
+}
+
+:root[data-mode-switching] *,
+:root[data-mode-switching] *::before,
+:root[data-mode-switching] *::after {
+  transition: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
