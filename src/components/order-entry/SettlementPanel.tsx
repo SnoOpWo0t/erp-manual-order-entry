@@ -82,7 +82,7 @@ export function SettlementPanel({
         </p>
 
         {lineCount > 0 && (
-          <ul className="mt-5 flex flex-col gap-2 border-t border-white/10 pt-4 text-sm">
+          <ul className="mt-5 flex flex-col gap-2 border-t border-slab-muted/20 pt-4 text-sm">
             {validLines.slice(0, RECEIPT_PREVIEW_LINES).map((line) => (
               <li key={line.key} className="flex items-baseline justify-between gap-4">
                 <span className="min-w-0 truncate text-slab-muted">
@@ -115,8 +115,8 @@ export function SettlementPanel({
                   key={status}
                   className={cn(
                     "relative z-10 flex min-h-11 cursor-pointer flex-col items-center justify-center rounded-[9px] px-1 py-1.5 text-center transition-colors duration-150",
-                    "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-accent",
-                    checked ? "text-accent-hover" : "text-ink-secondary hover:text-ink",
+                    "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-focus",
+                    checked ? "text-link-hover" : "text-ink-secondary hover:text-ink",
                   )}
                 >
                   <input
@@ -128,7 +128,7 @@ export function SettlementPanel({
                     className="sr-only"
                   />
                   <span className="text-label">{PAYMENT_MODE_LABELS[status]}</span>
-                  <span className={cn("hidden text-caption sm:block", checked ? "text-accent-hover" : "text-ink-secondary")}>{MODE_HINTS[status]}</span>
+                  <span className={cn("hidden text-caption sm:block", checked ? "text-link-hover" : "text-ink-secondary")}>{MODE_HINTS[status]}</span>
                 </label>
               );
             })}

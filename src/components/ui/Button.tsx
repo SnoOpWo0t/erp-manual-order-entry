@@ -7,11 +7,11 @@ type ButtonSize = "sm" | "md" | "lg";
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary:
-    "bg-accent text-white shadow-button hover:bg-accent-hover active:bg-accent-hover",
+    "bg-accent text-on-accent shadow-button hover:bg-accent-hover active:bg-accent-hover",
   secondary:
     "bg-surface text-ink shadow-button-secondary hover:bg-surface-subtle active:bg-surface-hover",
   ghost: "text-ink-secondary hover:bg-surface-hover hover:text-ink active:bg-surface-pressed",
-  "accent-ghost": "text-accent hover:bg-accent-wash hover:text-accent-hover active:bg-accent-wash-strong",
+  "accent-ghost": "text-link hover:bg-accent-wash hover:text-link-hover active:bg-accent-wash-strong",
   "quiet-danger": "text-ink-tertiary hover:bg-due-wash hover:text-due active:bg-due-wash",
 };
 

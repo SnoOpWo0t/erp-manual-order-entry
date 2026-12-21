@@ -7,7 +7,7 @@ type AlertTone = "error" | "success" | "info";
 const TONES: Record<AlertTone, { box: string; icon: string; Icon: typeof InfoIcon }> = {
   error: { box: "bg-due-wash", icon: "text-due", Icon: WarningCircleIcon },
   success: { box: "bg-paid-wash", icon: "text-paid", Icon: CheckCircleIcon },
-  info: { box: "bg-accent-wash", icon: "text-accent", Icon: InfoIcon },
+  info: { box: "bg-accent-wash", icon: "text-link", Icon: InfoIcon },
 };
 
 interface AlertProps {
