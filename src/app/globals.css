@@ -1,5 +1,5 @@
 /* Hallmark · shape: app screen · genre: modern-minimal · theme: custom (counter; faisal_UI bundle, interface-design leads, Hallmark floor as checklist) · modes: light+dark
- * nav: sticky app bar with a segmented workspace switch and a mode toggle · signature: the order total on an ink band and a live stock gauge on every line · states: hover, focus, disabled, loading skeleton, empty, error, success
+ * nav: sticky app bar with a segmented workspace switch and a System / Light / Dark theme switch · signature: the order total on an ink band and a live stock gauge on every line · states: hover, focus, disabled, loading skeleton, empty, error, success
  * axes: light and dark, dense, restrained · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H5 E4 S4 R5 V4 · weakest: E, expression held back for an operations screen and spent on the ink total band and the stock gauge */
 @import "tailwindcss";
@@ -16,8 +16,9 @@
  * system, not an inversion: same navy hue, panels lighter than the canvas,
  * elevation by lightness and hairline rings, no pure black or white.
  *
- * Mode: the OS preference by default (color-scheme: light dark). The toggle
- * sets data-mode="light" | "dark" on <html>, which pins the scheme.
+ * Mode: the OS preference by default (color-scheme: light dark). The theme
+ * switch sets data-mode="light" | "dark" on <html>, which pins the scheme;
+ * choosing System removes it again.
  */
 
 :root {
@@ -104,7 +105,7 @@
     0 1px 2px light-dark(rgb(14 23 38 / 0.06), transparent);
 }
 
-/* An explicit choice from the toggle pins the scheme. */
+/* An explicit choice from the theme switch pins the scheme. */
 :root[data-mode="light"] {
   color-scheme: light;
 }
@@ -123,6 +124,12 @@
     }
   }
 }
+
+/* The saved preference, readable before React hydrates (no data-mode means
+   System). :is() rather than :where() so a selected segment outranks hover. */
+@custom-variant pref-system (&:is(:root:not([data-mode]) *));
+@custom-variant pref-light (&:is(:root[data-mode="light"] *));
+@custom-variant pref-dark (&:is(:root[data-mode="dark"] *));
 
 @theme inline {
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;

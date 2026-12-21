@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { NavLinks } from "./NavLinks";
-import { ThemeToggle } from "./ThemeToggle";
+import { ThemeSwitch } from "./ThemeSwitch";
 
-/** Compact app bar: wordmark on the left, the two workspaces as a segmented switch. */
+/** Compact app bar: wordmark on the left, the two workspaces and the theme switch on the right. */
 export function AppHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-divider bg-surface/85 backdrop-blur-md supports-[backdrop-filter]:bg-surface/70">
@@ -25,9 +25,9 @@ export function AppHeader() {
           </span>
           <span className="hidden text-section-title text-ink sm:inline">Order Desk</span>
         </Link>
-        <div className="flex items-center gap-1 sm:gap-2">
+        <div className="flex items-center gap-1 sm:gap-3">
           <NavLinks />
-          <ThemeToggle />
+          <ThemeSwitch />
         </div>
       </div>
     </header>
