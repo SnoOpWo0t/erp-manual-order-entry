@@ -47,7 +47,7 @@ export function Dialog({ title, description, onClose, children }: DialogProps) {
         if (pressedOnBackdrop.current && event.target === event.currentTarget) onClose();
         pressedOnBackdrop.current = false;
       }}
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[30rem] overscroll-contain rounded-[20px] border border-transparent bg-surface p-0 text-ink shadow-overlay backdrop:bg-ink/45 open:animate-dialog-in"
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[30rem] overscroll-contain rounded-[20px] border border-transparent bg-surface p-0 text-ink shadow-overlay backdrop:bg-scrim open:animate-dialog-in"
     >
       <div className="p-6">
         <div className="mb-6 flex items-start justify-between gap-4">

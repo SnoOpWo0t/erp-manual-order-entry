@@ -59,7 +59,7 @@ function ProgressSteps({ steps }: { steps: { label: string; state: StepState }[]
             className={cn(
               "flex items-center gap-1.5 whitespace-nowrap rounded-full py-1 pl-1 pr-2.5 text-label transition-colors duration-200 sm:gap-2 sm:pr-3",
               step.state === "done" && "bg-paid-wash text-paid",
-              step.state === "current" && "bg-accent-wash text-accent-hover",
+              step.state === "current" && "bg-accent-wash text-link-hover",
               step.state === "upcoming" && "text-ink-secondary",
             )}
           >
@@ -67,8 +67,8 @@ function ProgressSteps({ steps }: { steps: { label: string; state: StepState }[]
               aria-hidden
               className={cn(
                 "grid size-6 place-items-center rounded-full text-caption font-semibold tabular-nums",
-                step.state === "done" && "bg-paid text-white",
-                step.state === "current" && "bg-accent text-white",
+                step.state === "done" && "bg-paid-solid text-on-solid",
+                step.state === "current" && "bg-accent-solid text-on-solid",
                 step.state === "upcoming" && "bg-surface-hover text-ink-secondary",
               )}
             >
@@ -92,7 +92,7 @@ function SavedBanner({ order, onDismiss }: { order: Order; onDismiss: () => void
       role="status"
       className="flex animate-row-in flex-wrap items-center gap-4 rounded-2xl border border-transparent bg-paid-wash px-5 py-4"
     >
-      <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-paid text-white">
+      <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-paid-solid text-on-solid">
         <svg viewBox="0 0 24 24" className="size-5" fill="none">
           <path
             d="M5 12.5l4.5 4.5L19 7.5"
@@ -117,7 +117,7 @@ function SavedBanner({ order, onDismiss }: { order: Order; onDismiss: () => void
       <div className="flex items-center gap-1">
         <Link
           href="/orders"
-          className="inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-label text-paid transition-colors duration-150 hover:bg-white/60"
+          className="inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-label text-paid transition-colors duration-150 hover:bg-surface/60"
         >
           <ListBulletsIcon aria-hidden className="size-4" />
           View all orders

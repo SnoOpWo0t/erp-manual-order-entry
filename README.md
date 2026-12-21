@@ -13,6 +13,13 @@ A full-stack ERP module for keying in manual orders: select or create a customer
 ![All orders screen](docs/screenshots/orders.png)
 
 <details>
+<summary>Dark mode</summary>
+
+![New order screen in dark mode](docs/screenshots/dark-mode.png)
+
+</details>
+
+<details>
 <summary>"+ Create New Customer" modal (duplicate phone rejected with 409)</summary>
 
 ![Create customer modal](docs/screenshots/create-customer.png)
@@ -205,7 +212,8 @@ Any failure rolls back everything, so stock is never partially deducted. Verifie
 - **Settlement (Step 3):** the live order total and a receipt of the lines on a dark band, Full / Partial / Due modes driven by the same `settle()` function the API uses, derived paid and due amounts, and the settlement account (Cash, bKash, Nagad, Bank Transfer, POS Card). The submit button lists anything still blocking the order.
 - **Submit (Step 4):** shows the new `#ORD-xxxx`, resets the form and refreshes stock. On `409` it reloads stock and explains what changed, and server field errors are mapped back onto the matching row.
 - **All orders:** debounced search (press `/` to focus it) plus a status filter (server-side), colour-coded Paid / Partial / Due-Unpaid badges with icons, "+ N more" summaries, a billed / collected / outstanding summary with a proportional bar, a table on desktop and cards on phones, and skeleton, empty and error states.
-- **Progress and design:** a Customer, Items and Payment progress strip shows what is complete. The UI uses Manrope, Phosphor icons, one cobalt accent for actions, and green, amber and red only for payment state. Colours meet WCAG AA contrast, controls have visible focus, and motion respects reduced-motion settings.
+- **Progress and design:** a Customer, Items and Payment progress strip shows what is complete. The UI uses Manrope, Phosphor icons, one cobalt accent for actions, and green, amber and red only for payment state. Colours meet WCAG AA contrast in both modes, controls have visible focus, and motion respects reduced-motion settings.
+- **Light and dark mode:** the app follows the operating system setting until the sun/moon button in the header pins a choice. The choice is saved in `localStorage` and applied by a small inline script before the first paint, so the page never flashes the wrong mode. Every colour token carries a light and a dark value (`light-dark()`), so both modes come from one token system.
 
 ## Project structure
 

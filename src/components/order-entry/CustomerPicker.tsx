@@ -217,7 +217,7 @@ export function CustomerPicker({ value, onChange, onCreateNew, error }: Customer
                 setOpen(false);
                 onCreateNew(query.trim());
               }}
-              className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 whitespace-nowrap rounded-xl px-2.5 text-left text-label text-accent transition-colors duration-150 hover:bg-accent-wash"
+              className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 whitespace-nowrap rounded-xl px-2.5 text-left text-label text-link transition-colors duration-150 hover:bg-accent-wash"
             >
               <UserPlusIcon aria-hidden className="size-[18px]" />
               <span className="min-w-0 truncate">

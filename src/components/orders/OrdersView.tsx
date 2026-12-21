@@ -259,7 +259,7 @@ export function OrdersView() {
           <p className="text-sm text-ink-secondary">Orders placed from the order desk will appear here.</p>
           <Link
             href="/"
-            className="inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-label text-accent transition-colors duration-150 hover:bg-accent-wash"
+            className="inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-label text-link transition-colors duration-150 hover:bg-accent-wash"
           >
             <PlusIcon aria-hidden weight="bold" className="size-4" />
             Create the first order
@@ -326,7 +326,7 @@ export function OrdersView() {
           </Button>
           <Link
             href="/"
-            className="inline-flex h-11 items-center gap-1.5 rounded-[10px] bg-accent px-4 text-label font-semibold text-white shadow-button transition-[background-color,transform] duration-150 hover:bg-accent-hover active:scale-[0.97] sm:h-10"
+            className="inline-flex h-11 items-center gap-1.5 rounded-[10px] bg-accent px-4 text-label font-semibold text-on-accent shadow-button transition-[background-color,transform] duration-150 hover:bg-accent-hover active:scale-[0.97] sm:h-10"
           >
             <PlusIcon aria-hidden weight="bold" className="size-4" />
             New order

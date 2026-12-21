@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Manrope } from "next/font/google";
 import { AppHeader } from "@/components/layout/AppHeader";
+import { MODE_INIT_SCRIPT } from "@/lib/mode";
 import "./globals.css";
 
 // Variable font: every weight from 200 to 800 on one file.
@@ -17,9 +18,22 @@ export const metadata: Metadata = {
   description: "Manual order entry and unified order listing for the ERP admin.",
 };
 
+// Browser chrome (address bar, overscroll) follows the canvas in both modes.
+export const viewport: Viewport = {
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f4f6f9" },
+    { media: "(prefers-color-scheme: dark)", color: "#0d121b" },
+  ],
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${manrope.variable} h-full`}>
+    // The pre-paint script may set data-mode before React hydrates.
+    <html lang="en" className={`${manrope.variable} h-full`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: MODE_INIT_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col">
         <a
           href="#main"

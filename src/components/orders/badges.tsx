@@ -31,7 +31,7 @@ export function PaymentStatusBadge({ status }: { status: PaymentStatus }) {
 
 export function SourceBadge({ source }: { source: OrderSource }) {
   return (
-    <span className="inline-flex h-5 items-center gap-1 whitespace-nowrap rounded-full bg-accent-wash pl-1 pr-2 text-caption text-accent-hover">
+    <span className="inline-flex h-5 items-center gap-1 whitespace-nowrap rounded-full bg-accent-wash pl-1 pr-2 text-caption text-link-hover">
       <UserCircleGearIcon aria-hidden className="size-3.5" />
       {ORDER_SOURCE_LABELS[source]}
     </span>

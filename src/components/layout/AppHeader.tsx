@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { NavLinks } from "./NavLinks";
+import { ThemeToggle } from "./ThemeToggle";
 
 /** Compact app bar: wordmark on the left, the two workspaces as a segmented switch. */
 export function AppHeader() {
@@ -11,7 +12,7 @@ export function AppHeader() {
           className="flex items-center gap-2.5 rounded-lg focus-visible:outline-offset-4"
           aria-label="Order Desk home"
         >
-          <span aria-hidden className="grid size-8 place-items-center rounded-[10px] bg-ink text-surface">
+          <span aria-hidden className="grid size-8 place-items-center rounded-[10px] bg-slab text-slab-ink">
             <svg viewBox="0 0 24 24" className="size-[18px]" fill="none">
               <path
                 d="M6 4.5h12a1 1 0 0 1 1 1V20l-2.5-1.5L14 20l-2-1.5L10 20l-2.5-1.5L5 20V5.5a1 1 0 0 1 1-1Z"
@@ -24,7 +25,10 @@ export function AppHeader() {
           </span>
           <span className="hidden text-section-title text-ink sm:inline">Order Desk</span>
         </Link>
-        <NavLinks />
+        <div className="flex items-center gap-1 sm:gap-2">
+          <NavLinks />
+          <ThemeToggle />
+        </div>
       </div>
     </header>
   );
